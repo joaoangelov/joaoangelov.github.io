@@ -14,7 +14,6 @@
     main { max-width: 860px; margin: 0 auto; padding: 48px 20px; }
     h1 { margin:0 0 4px; font-size: 2rem; }
     .sub { color:var(--muted); margin:0 0 32px; }
-    .aviso { background:#fff8c5; color:#4d2d00; border:1px solid #d4a72c; border-radius:8px; padding:10px 14px; margin-bottom:24px; font-size:.95rem; }
     .lista { display:grid; gap:16px; }
     .prog { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:20px; }
     .prog h2 { margin:0 0 4px; font-size:1.25rem; }
@@ -25,20 +24,20 @@
     .botoes a.sec { background:transparent; color:var(--accent); border:1px solid var(--border); }
     footer { margin-top:40px; color:var(--muted); font-size:.85rem; }
     footer a { color:var(--accent); }
+    .cmd { display:flex; gap:8px; align-items:center; margin:0 0 12px; }
+    .cmd code { flex:1; background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:8px 12px; font-size:.9rem; overflow-x:auto; white-space:nowrap; }
+    .cmd button { padding:8px 12px; border-radius:8px; border:1px solid var(--border); background:var(--card); color:var(--text); cursor:pointer; font:inherit; font-size:.9rem; }
   </style>
 </head>
 <body>
 <main>
   <h1>Downloads</h1>
-  <p class="sub">Baixe a versão mais recente dos meus programas.</p>
-
-  <!-- PROVISÓRIO: remova este aviso quando os programas reais estiverem cadastrados -->
-  <div class="aviso">⚠️ Programas de exemplo (provisórios). Os links ainda não funcionam.</div>
+  <p class="sub">Programas para baixar e instalar.</p>
 
   <div class="lista" id="lista"></div>
 
   <footer>
-    Os arquivos vêm das <a href="https://github.com/joaoangelov">releases no GitHub</a>.
+    Programas hospedados no GitHub.
   </footer>
 </main>
 
@@ -47,24 +46,22 @@
   // repo: nome do repositório no GitHub (github.com/joaoangelov/<repo>)
   // arquivos: nome exato do arquivo anexado em cada release, por sistema.
   // O link "releases/latest/download/<arquivo>" sempre aponta para a última versão.
-  const USUARIO = "joaoangelov";
+  // Como adicionar um programa:
+  // - comandos: comandos de instalação (aparecem com botão "Copiar").
+  // - downloads: { "Rótulo": "URL" }. Para arquivos de release, use
+  //   https://github.com/<dono>/<repo>/releases/latest/download/<arquivo>
+  //   (sempre aponta para a versão mais nova).
+  // - repo: "dono/repo" no GitHub, para o link "Ver no GitHub".
   const PROGRAMAS = [
-    { // PROVISÓRIO
-      nome: "Programa Exemplo",
-      descricao: "Descrição curta do que o programa faz.",
-      repo: "programa-exemplo",
-      arquivos: {
-        "Windows": "programa-exemplo-setup.exe",
-        "macOS":   "programa-exemplo.dmg",
-        "Linux":   "programa-exemplo.AppImage"
-      }
-    },
-    { // PROVISÓRIO
-      nome: "Outra Ferramenta",
-      descricao: "Outra descrição de exemplo.",
-      repo: "outra-ferramenta",
-      arquivos: {
-        "Windows": "outra-ferramenta.zip"
+    {
+      nome: "Hallmark",
+      descricao: "Skill de design para Claude Code, Codex, Cursor e OpenCode que cria páginas sem cara de geradas por IA. Requer Node 18 ou superior.",
+      repo: "Nutlope/hallmark",
+      comandos: [
+        "npx skills add nutlope/hallmark -g"
+      ],
+      downloads: {
+        "Baixar código (.zip)": "https://github.com/Nutlope/hallmark/archive/refs/heads/main.zip"
       }
     }
   ];
@@ -76,18 +73,26 @@
     const h2 = document.createElement("h2"); h2.textContent = p.nome;
     const desc = document.createElement("p"); desc.textContent = p.descricao;
     const botoes = document.createElement("div"); botoes.className = "botoes";
-    for (const [sistema, arquivo] of Object.entries(p.arquivos)) {
-      const a = document.createElement("a");
-      a.href = `https://github.com/${USUARIO}/${p.repo}/releases/latest/download/${arquivo}`;
-      a.textContent = `Baixar para ${sistema}`;
+    const extras = [];
+    for (const c of p.comandos || []) {
+      const box = document.createElement("div"); box.className = "cmd";
+      const code = document.createElement("code"); code.textContent = c;
+      const btn = document.createElement("button"); btn.type = "button"; btn.textContent = "Copiar";
+      btn.onclick = () => navigator.clipboard.writeText(c).then(() => {
+        btn.textContent = "Copiado!"; setTimeout(() => btn.textContent = "Copiar", 1500);
+      });
+      box.append(code, btn); extras.push(box);
+    }
+    for (const [rotulo, url] of Object.entries(p.downloads || {})) {
+      const a = document.createElement("a"); a.href = url; a.textContent = rotulo;
       botoes.appendChild(a);
     }
     const ver = document.createElement("a");
     ver.className = "sec";
-    ver.href = `https://github.com/${USUARIO}/${p.repo}/releases`;
-    ver.textContent = "Todas as versões";
+    ver.href = `https://github.com/${p.repo}`;
+    ver.textContent = "Ver no GitHub";
     botoes.appendChild(ver);
-    card.append(h2, desc, botoes);
+    card.append(h2, desc, ...extras, botoes);
     lista.appendChild(card);
   }
 </script>
