@@ -26,6 +26,7 @@
     footer a { color:var(--accent); }
     .cmd { display:flex; gap:8px; align-items:center; margin:0 0 12px; }
     .cmd code { flex:1; background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:8px 12px; font-size:.9rem; overflow-x:auto; white-space:nowrap; }
+    .rotulo { font-size:.8rem; color:var(--muted); margin:0 0 4px; }
     .cmd button { padding:8px 12px; border-radius:8px; border:1px solid var(--border); background:var(--card); color:var(--text); cursor:pointer; font:inherit; font-size:.9rem; }
   </style>
 </head>
@@ -47,7 +48,8 @@
   // arquivos: nome exato do arquivo anexado em cada release, por sistema.
   // O link "releases/latest/download/<arquivo>" sempre aponta para a última versão.
   // Como adicionar um programa:
-  // - comandos: comandos de instalação (aparecem com botão "Copiar").
+  // - comandos: comandos de instalação (aparecem com botão "Copiar"). Cada item pode ser
+  //   um texto ou { rotulo: "Linux e macOS", comando: "..." }.
   // - downloads: { "Rótulo": "URL" }. Para arquivos de release, use
   //   https://github.com/<dono>/<repo>/releases/latest/download/<arquivo>
   //   (sempre aponta para a versão mais nova).
@@ -58,7 +60,9 @@
       descricao: "Skill de design para Claude Code, Codex, Cursor e OpenCode que cria páginas sem cara de geradas por IA. Requer Node 18 ou superior.",
       repo: "Nutlope/hallmark",
       comandos: [
-        "npx skills add nutlope/hallmark -g"
+        { rotulo: "Linux e macOS", comando: "curl -fsSL https://joaoangelov.github.io/install.sh | sh" },
+        { rotulo: "Windows (PowerShell)", comando: "irm https://joaoangelov.github.io/install.ps1 | iex" },
+        { rotulo: "Direto com npx", comando: "npx skills add nutlope/hallmark -g" }
       ],
       downloads: {
         "Baixar código (.zip)": "https://github.com/Nutlope/hallmark/archive/refs/heads/main.zip"
@@ -74,7 +78,12 @@
     const desc = document.createElement("p"); desc.textContent = p.descricao;
     const botoes = document.createElement("div"); botoes.className = "botoes";
     const extras = [];
-    for (const c of p.comandos || []) {
+    for (const item of p.comandos || []) {
+      const c = typeof item === "string" ? item : item.comando;
+      if (item.rotulo) {
+        const rot = document.createElement("div"); rot.className = "rotulo"; rot.textContent = item.rotulo;
+        extras.push(rot);
+      }
       const box = document.createElement("div"); box.className = "cmd";
       const code = document.createElement("code"); code.textContent = c;
       const btn = document.createElement("button"); btn.type = "button"; btn.textContent = "Copiar";
