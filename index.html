@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Downloads · joaoangelov</title>
+  <style>
+    :root { --bg:#f6f7f9; --card:#fff; --text:#1f2328; --muted:#59636e; --accent:#1f6feb; --border:#d1d9e0; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg:#0d1117; --card:#161b22; --text:#e6edf3; --muted:#9198a1; --accent:#4493f8; --border:#30363d; }
+    }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+    main { max-width: 860px; margin: 0 auto; padding: 48px 20px; }
+    h1 { margin:0 0 4px; font-size: 2rem; }
+    .sub { color:var(--muted); margin:0 0 32px; }
+    .aviso { background:#fff8c5; color:#4d2d00; border:1px solid #d4a72c; border-radius:8px; padding:10px 14px; margin-bottom:24px; font-size:.95rem; }
+    .lista { display:grid; gap:16px; }
+    .prog { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:20px; }
+    .prog h2 { margin:0 0 4px; font-size:1.25rem; }
+    .prog p { margin:0 0 14px; color:var(--muted); }
+    .botoes { display:flex; flex-wrap:wrap; gap:8px; }
+    .botoes a { display:inline-block; padding:8px 14px; border-radius:8px; background:var(--accent); color:#fff; text-decoration:none; font-weight:600; font-size:.95rem; }
+    .botoes a:hover { filter:brightness(1.1); }
+    .botoes a.sec { background:transparent; color:var(--accent); border:1px solid var(--border); }
+    footer { margin-top:40px; color:var(--muted); font-size:.85rem; }
+    footer a { color:var(--accent); }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Downloads</h1>
+  <p class="sub">Baixe a versão mais recente dos meus programas.</p>
+
+  <!-- PROVISÓRIO: remova este aviso quando os programas reais estiverem cadastrados -->
+  <div class="aviso">⚠️ Programas de exemplo (provisórios). Os links ainda não funcionam.</div>
+
+  <div class="lista" id="lista"></div>
+
+  <footer>
+    Os arquivos vêm das <a href="https://github.com/joaoangelov">releases no GitHub</a>.
+  </footer>
+</main>
+
+<script>
+  // Edite esta lista para adicionar seus programas.
+  // repo: nome do repositório no GitHub (github.com/joaoangelov/<repo>)
+  // arquivos: nome exato do arquivo anexado em cada release, por sistema.
+  // O link "releases/latest/download/<arquivo>" sempre aponta para a última versão.
+  const USUARIO = "joaoangelov";
+  const PROGRAMAS = [
+    { // PROVISÓRIO
+      nome: "Programa Exemplo",
+      descricao: "Descrição curta do que o programa faz.",
+      repo: "programa-exemplo",
+      arquivos: {
+        "Windows": "programa-exemplo-setup.exe",
+        "macOS":   "programa-exemplo.dmg",
+        "Linux":   "programa-exemplo.AppImage"
+      }
+    },
+    { // PROVISÓRIO
+      nome: "Outra Ferramenta",
+      descricao: "Outra descrição de exemplo.",
+      repo: "outra-ferramenta",
+      arquivos: {
+        "Windows": "outra-ferramenta.zip"
+      }
+    }
+  ];
+
+  const lista = document.getElementById("lista");
+  for (const p of PROGRAMAS) {
+    const card = document.createElement("section");
+    card.className = "prog";
+    const h2 = document.createElement("h2"); h2.textContent = p.nome;
+    const desc = document.createElement("p"); desc.textContent = p.descricao;
+    const botoes = document.createElement("div"); botoes.className = "botoes";
+    for (const [sistema, arquivo] of Object.entries(p.arquivos)) {
+      const a = document.createElement("a");
+      a.href = `https://github.com/${USUARIO}/${p.repo}/releases/latest/download/${arquivo}`;
+      a.textContent = `Baixar para ${sistema}`;
+      botoes.appendChild(a);
+    }
+    const ver = document.createElement("a");
+    ver.className = "sec";
+    ver.href = `https://github.com/${USUARIO}/${p.repo}/releases`;
+    ver.textContent = "Todas as versões";
+    botoes.appendChild(ver);
+    card.append(h2, desc, botoes);
+    lista.appendChild(card);
+  }
+</script>
+</body>
+</html>
